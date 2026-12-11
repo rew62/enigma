@@ -250,7 +250,10 @@ else
             cava_out_path = string.sub(mykey[2],2,-2)
         end
         if mykey[1] == "eqconfig" then
-            eq_config_path = string.sub(mykey[2],2,-2)
+            eq_config_path = (string.sub(mykey[2],2,-2):gsub("^~", os.getenv("HOME") or "~"))
+        end
+        if mykey[1] == "default_config" then
+            default_config = string.sub(mykey[2],2,-2)
         end
         if mykey[1] == "showconfig" then
             show_config = string.sub(mykey[2],2,-2)
@@ -317,9 +320,29 @@ for line in handle:lines() do
     if line ~= "index" then table.insert(config_index, line) end
 end
 handle:close()
+local config_pos = {}
 print(SCRIPT_NAME..": Available configs:")
 for i, name in ipairs(config_index) do
+    config_pos[name] = i
     print(string.format("  \27[33m%2d\27[m  %s", i, name))
+end
+
+-- Selection is saved as a config name so adding configs can't shift it; a
+-- list position (older eq-config files, or a numeric default) still resolves.
+local function resolve_config(s)
+    if not s then return nil end
+    s = s:match("^%s*(.-)%s*$")
+    if config_pos[s] then return config_pos[s] end
+    local n = tonumber(s)
+    if n and config_index[n] then return n end
+end
+
+local function read_selection()
+    local f = io.open(eq_config_path, "r")
+    if not f then return nil end
+    local s = f:read("*l")
+    f:close()
+    return resolve_config(s)
 end
 
 
@@ -328,9 +351,7 @@ function conky_mouse_hook(event)
     if event.type ~= "button_down" then return false end
     local total = #config_index
     if total == 0 then return false end
-    local current = 1
-    local f = io.open(eq_config_path, "r")
-    if f then current = tonumber(f:read("*l")) or 1; f:close() end
+    local current = read_selection() or resolve_config(default_config) or 1
     if event.button == "left" then       -- left click: next
         current = (current % total) + 1
     elseif event.button == "right" then  -- right click: prev
@@ -339,7 +360,7 @@ function conky_mouse_hook(event)
         return false
     end
     local out = io.open(eq_config_path, "w")
-    if out then out:write(current); out:close() end
+    if out then out:write(config_index[current], "\n"); out:close() end
     return true
 end
 
@@ -355,7 +376,7 @@ function conky_main_bars(arg)
       _size_logged = true
   end
 
-    -- READ SELECTED CONFIG FROM RAM (arg overrides, e.g. ${lua main_bars blocks})
+    -- READ SELECTED CONFIG (arg overrides, e.g. ${lua main_bars blocks})
     -- Throttled: eq-config file is only re-read every 10 frames (~600ms) since it
     -- only changes on mouse click. last_known_config holds the value between reads.
     local config = arg or last_known_config
@@ -363,18 +384,14 @@ function conky_main_bars(arg)
         config_check_frame = config_check_frame + 1
         if config_check_frame >= 10 then
             config_check_frame = 0
-            local sel_file = io.open(eq_config_path, "r")
-            if sel_file then
-                local num = tonumber(sel_file:read("*l"))
-                sel_file:close()
-                if num and config_index[num] then
-                    last_known_config = config_index[num]
-                    config = last_known_config
-                end
+            local sel = read_selection()
+            if sel then
+                last_known_config = config_index[sel]
+                config = last_known_config
             end
         end
     end
-    if config == "" then config = config_index[1] or "" end
+    if config == "" then config = config_index[resolve_config(default_config) or 1] or "" end
 
     -- CONFIG OUTPUT TO STDOUT
     if show_config == "on" and config ~= "" then

@@ -16,6 +16,8 @@ fi
 
 source "./eq-settings.ini"
 parent_pid="$2"
+eqconfig="${eqconfig/#\~/$HOME}"   # quoted ~ in eq-settings.ini isn't expanded by source
+mkdir -p "$(dirname "$eqconfig")"
 [ -f "$eqconfig" ] || echo "${default_config:-1}" > "$eqconfig"
 
 
