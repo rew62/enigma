@@ -173,6 +173,8 @@ With no arguments it launches the `default` group. Use `etmux help` to list all 
 |---|---|---|
 | `a` | `widgets/arc.rc` | Arc (horizon, planets, sun/moon, weather) |
 | `c` | `widgets/multimon.rc` | Multi-month calendar |
+| `c2` | `widgets/rew-calendar-v3.lua` | Boxed month calendar (click pages months, right-click toggles light/dark, hover shows delta from today) |
+| `c3` | `widgets/rew-calendar-v4.lua` | Boxed month calendar, 200 px (v4 of `c2`) |
 | `e` | `widgets/enigma-earth.lua` | Earth satellite image viewer |
 | `ec` | `widgets/espcal.lua` | Lua calendar (espcal) |
 | `ecg` | `widgets/nsd2.lua` | Combined Net/Sys/Disk widget (combo summary + selectable graph) |
@@ -193,6 +195,7 @@ With no arguments it launches the `default` group. Use `etmux help` to list all 
 | `si` | `widgets/indices2.rc` | Stock indices |
 | `st` | `widgets/ticker.rc` | Stock price table |
 | `t` | `widgets/enigma-clock.lua` | Minimal ring clock |
+| `t2` | `widgets/arc-clock-v4.lua` | Arc clock: rotating hour/minute/second rings (click toggles seconds) |
 | `wf` | `widgets/nws_forecast_small.rc` | NWS forecast strip |
 | `wt` | `widgets/tempbar.rc` | Temperature bar |
 | `xn` | `widgets/xena-net2.lua` | Xena-style network speeds (Shift+click toggles interface) |
@@ -344,6 +347,7 @@ From a running Now Playing widget, Shift+Left-click toggles lyrics and Shift+Rig
 └── widgets/                            - all widget rc and Lua files (flat)
     ├── arc.rc                          [a]   Arc (horizon, planets, sun/moon, weather)
     ├── arc6.lua                              arc renderer module
+    ├── arc-clock-v4.lua                [t2]  Arc clock (rotating rings, click toggles seconds)
     ├── disk.lua                              disk module (graph + stats)
     ├── disk.rc                         [ed]  Disk I/O monitor
     ├── dots4.lua                             world map land-dot grid data
@@ -365,6 +369,8 @@ From a running Now Playing widget, Shift+Left-click toggles lyrics and Shift+Rig
     ├── nsd2.lua                        [ecg] Net/Sys/Disk combo (selectable graph)
     ├── nws_forecast_small.rc           [wf]  NWS forecast strip
     ├── playerctl.rc                    [mp]  Now Playing sidepanel
+    ├── rew-calendar-v3.lua             [c2]  Boxed month calendar (light/dark, hover delta)
+    ├── rew-calendar-v4.lua             [c3]  Boxed month calendar, 200 px
     ├── solar_dial2.lua                 [sd]  Solar dial ring
     ├── solar_dial3.lua                 [sd3] Solar dial + system meter ring
     ├── song-info.rc                    [msi] Song info (legacy)
