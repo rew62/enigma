@@ -35,6 +35,12 @@ end
 try_require("draw_bg")
 local window  = try_require("window")
 local surface = try_require("surface")
+local scale   = try_require("scale")
+
+-- ENIGMA_WIDTH=<px> scales the whole widget (scripts/scale.lua); native = 154 x 149
+local BASE_W, BASE_H, MARGIN = 154, 149, 2
+local S = scale.factor(BASE_W)
+scale.set(S)
 
 -- Apply WIDGET_CONFIG globals (mirrors loadall.lua dispatch; espcal is self-contained and skips loadall)
 do
@@ -151,10 +157,11 @@ function conky_draw_espcal()
     log_window_size()
 
     local cw    = conky_window
-    local w, h  = cw.width, cw.height
+    local w, h  = cw.width / S, cw.height / S   -- layout below is in native px
     local cs, owns = surface.get()
     if cs == nil then return end
     local cr    = cairo_create(cs)
+    scale.apply(cr)
 
     local now    = os.date("*t")
     local dow    = tonumber(os.date("%u"))   -- 1=Mon … 7=Sun
@@ -251,7 +258,9 @@ function conky_draw_espcal()
     end
 
     -- ── top + bottom dividers (shared draw_dividers from scripts/draw_bg.lua) ──
-    draw_dividers(cr, w, h)
+    -- dividers in device pixels so the hairlines stay 1 px at any scale
+    cairo_identity_matrix(cr)
+    draw_dividers(cr, cw.width, cw.height)
 
     cairo_destroy(cr)
     surface.put(cs, owns)
@@ -267,9 +276,9 @@ if conky then
         alignment            = 'top_right',
         gap_x                = 5,
         gap_y                = 50,
-        minimum_width        = 150,
-        maximum_width        = 150,
-        minimum_height       = 145,
+        minimum_width        = scale.px(BASE_W, S) - 2 * MARGIN,
+        maximum_width        = scale.px(BASE_W, S) - 2 * MARGIN,
+        minimum_height       = scale.px(BASE_H, S) - 2 * MARGIN,
 
         own_window             = true,
         own_window_type        = 'normal',
@@ -282,7 +291,7 @@ if conky then
         draw_shades            = false,
         draw_outline           = false,
         draw_borders           = false,
-        border_inner_margin    = 2,
+        border_inner_margin    = MARGIN,
         border_outer_margin    = 0,
         border_width           = 0,
 

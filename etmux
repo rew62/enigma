@@ -110,6 +110,21 @@ NAMED_GROUPS[rew3]="ec c3 em wt wf xn m sd3"
 PIN[rew3:ec]="5 50"        PIN[rew3:c3]="3071 52"    PIN[rew3:em]="6 362"
 PIN[rew3:wt]="6 206"       PIN[rew3:wf]="5 266"      PIN[rew3:xn]="3277 477"
 PIN[rew3:m]="7 556"        PIN[rew3:sd3]="-1446 902"
+# rew4: rew3 at 200 px (WIDTH below), captured 2026-12-11 at that size, verified the same way
+NAMED_GROUPS[rew4]="ec c3 em wt wf xn m sd3"
+PIN[rew4:ec]="5 50"        PIN[rew4:c3]="3237 250"   PIN[rew4:em]="10 467"
+PIN[rew4:wt]="10 603"      PIN[rew4:wf]="14 683"     PIN[rew4:xn]="3234 813"
+PIN[rew4:m]="11 908"       PIN[rew4:sd3]="-1377 1125"
+
+# --- Widget widths: one widget file, any size ---
+# WIDTH[group:code]=<px> launches that group member with ENIGMA_WIDTH=<px> in
+# its tmux pane's environment (tmux -e, so the pane still shows a plain
+# "conky -c rc"); the widget scales its whole drawing to a window that many px
+# wide (scripts/scale.lua). Unset = native size. Converted widgets so far:
+# ec em wt wf xn m. Pins in a sized group must be captured at that size.
+declare -A WIDTH
+WIDTH[rew4:ec]=200  WIDTH[rew4:em]=200  WIDTH[rew4:wt]=200
+WIDTH[rew4:wf]=200  WIDTH[rew4:xn]=200  WIDTH[rew4:m]=200
 
 # Measured window heights (px, includes border_inner_margin), used when no
 # live measurement exists in HEIGHTS_DIR yet. Measured 2026-07-03.
@@ -194,7 +209,7 @@ column_offset() {
 # height-unknown widgets are skipped: they launch at native coordinates and
 # don't reserve a slot. Already-running widgets keep their slot reserved, so
 # re-running a column only fills in the missing widgets at the right offsets.
-declare -A POS_X POS_Y
+declare -A POS_X POS_Y W_OF
 stack_column() {
     local col="$1"; shift
     local x="${COLUMN_X[$col]:-5}" y="${COLUMN_Y[$col]:-50}"
@@ -462,6 +477,7 @@ for arg in "$@"; do
         [[ "${arg,,}" == column* ]] && stack_column "$arg" "${gcodes[@]}"
         for c in "${gcodes[@]}"; do
             [ -n "${PIN[$arg:$c]}" ] && read -r 'POS_X[$c]' 'POS_Y[$c]' <<< "${PIN[$arg:$c]}"
+            [ -n "${WIDTH[$arg:$c]}" ] && W_OF[$c]="${WIDTH[$arg:$c]}"
         done
     else
         expanded+=("$arg")
@@ -554,18 +570,22 @@ for code in "${FILTERED[@]}"; do
         cmd="conky -c $rc -x ${POS_X[$code]} -y ${POS_Y[$code]}"
     fi
 
+    # sized group member: ENIGMA_WIDTH goes into this pane's environment only
+    envopt=()
+    [ -n "${W_OF[$code]}" ] && envopt=(-e "ENIGMA_WIDTH=${W_OF[$code]}")
+
     # --- New window every N panes ---
     if (( pane % PANES_PER_WINDOW == 0 )); then
         if (( pane == 0 )); then
-            tmux new-session -d -s "$SESSION" -n "Conky-1" -c "$full_dir"
+            tmux new-session -d -s "$SESSION" -n "Conky-1" -c "$full_dir" "${envopt[@]}"
         else
             ((win++))
-            tmux new-window -t "$SESSION:$win" -n "Conky-$((win+1))" -c "$full_dir"
+            tmux new-window -t "$SESSION:$win" -n "Conky-$((win+1))" -c "$full_dir" "${envopt[@]}"
         fi
         tmux send-keys -t "$SESSION:$win.0" "$cmd" C-m
         tmux select-pane -t "$SESSION:$win.0" -T "$rc"
     else
-        tmux split-window -t "$SESSION:$win" -c "$full_dir"
+        tmux split-window -t "$SESSION:$win" -c "$full_dir" "${envopt[@]}"
         tmux select-layout -t "$SESSION:$win" tiled
         tmux send-keys -t "$SESSION:$win" "$cmd" C-m
         tmux select-pane -t "$SESSION:$win" -T "$rc"

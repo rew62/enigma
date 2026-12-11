@@ -9,6 +9,7 @@ package.path = package.path .. ";./?.lua;../?.lua;"
     .. (os.getenv("ENIGMA_DIR") or (os.getenv("HOME") or "") .. "/.conky/enigma") .. "/scripts/?.lua"
 
 local surface = require("surface")
+local scale   = require("scale")   -- ENIGMA_WIDTH sizing; layout below is in native px
 
 local cjson = nil
 local ok, lib = pcall(require, "cjson")
@@ -276,6 +277,7 @@ function conky_weather_main()
     local cs, owns = surface.get()
     if cs == nil then return end
     local cr = cairo_create(cs)
+    scale.apply(cr)
     local ok, err = pcall(do_draw, cr)
     if not ok then print("forecast-small draw error: " .. tostring(err)) end
     cairo_destroy(cr)

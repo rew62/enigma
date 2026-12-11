@@ -49,6 +49,13 @@ local IDLE_ALPHA = 0.2                         -- arrow alpha when that directio
 
 local W, H       = 150, 66
 
+-- ENIGMA_WIDTH=<px> scales the whole widget (scripts/scale.lua). Native window
+-- = 160 x 76: W x H plus conky's default 3 px margin + 1 px outer + 1 px border
+local scale  = require("scale")
+local EDGE   = 5
+local S      = scale.factor(W + 2 * EDGE)
+scale.set(S)
+
 -- ── Interface detection / admin state ─────────────────────────────────────────
 local function detect_iface()
     local p = io.popen("ip -o route show default 2>/dev/null")
@@ -251,7 +258,8 @@ function conky_draw_xena_net2()
     local cs, owns = surface.get()
     if cs == nil then return end
     local cr = cairo_create(cs)
-    draw_net(cr, conky_window.width, conky_window.height)
+    scale.apply(cr)
+    draw_net(cr, conky_window.width / S, conky_window.height / S)
     cairo_destroy(cr)
     surface.put(cs, owns)
 end
@@ -285,9 +293,9 @@ if conky then
         own_window_transparent = true,
 
         double_buffer          = true,
-        minimum_width          = W,
-        minimum_height         = H,
-        maximum_width          = W,
+        minimum_width          = scale.px(W + 2 * EDGE, S) - 2 * EDGE,
+        minimum_height         = scale.px(H + 2 * EDGE, S) - 2 * EDGE,
+        maximum_width          = scale.px(W + 2 * EDGE, S) - 2 * EDGE,
 
         update_interval        = 1,
         net_avg_samples        = 2,

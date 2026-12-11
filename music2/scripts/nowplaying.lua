@@ -3,6 +3,8 @@
 -- Called from loadall.lua with a shared Cairo context
 -- v1 2026-07-04 @rew62
 
+local scale = require("scale")   -- ENIGMA_WIDTH factor (set by nowplaying-loadall.lua)
+
 local image_path = '/dev/shm/'
 
 -- ── helpers ────────────────────────────────────────────────
@@ -364,7 +366,7 @@ end
 
 -- y_off: top y coordinate of this section within the conky window
 function draw_nowplaying(cr, y_off)
-    local win_w    = conky_window and conky_window.width or 154
+    local win_w    = conky_window and conky_window.width / scale.get() or 154   -- native px
     local margin   = 2
     local usable_w = win_w - 2 * margin    -- 150
     local center_x = margin + usable_w / 2 -- 77

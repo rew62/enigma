@@ -11,6 +11,7 @@ package.path = package.path .. ";./?.lua;../?.lua;"
     .. (os.getenv("ENIGMA_DIR") or (os.getenv("HOME") or "") .. "/.conky/enigma") .. "/scripts/?.lua"
 
 local surface = require("surface")
+local scale   = require("scale")   -- ENIGMA_WIDTH sizing; layout below is in native 154 px
 
 local SFNT             = "Sans"
 local FONT_EMOJI       = "Noto Sans Symbols2"
@@ -108,7 +109,7 @@ end
 -- ── Draw ──────────────────────────────────────────────────────────────────────
 
 local function do_draw(cr)
-    local w = conky_window and conky_window.width or 150
+    local w = conky_window and conky_window.width / scale.get() or 150
     local te = cairo_text_extents_t:create(); tolua.takeownership(te)
 
     -- ── Row 0: location (left) + update time (right) ─────────────────────────
@@ -241,6 +242,7 @@ function conky_weather_main()
     local cs, owns = surface.get()
     if cs == nil then return end
     local cr = cairo_create(cs)
+    scale.apply(cr)
     local ok, err = pcall(do_draw, cr)
     if not ok then print("tempbar draw error: " .. tostring(err)) end
     cairo_destroy(cr)

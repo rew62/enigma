@@ -12,6 +12,7 @@ local ENIGMA_DIR = os.getenv("ENIGMA_DIR") or (os.getenv("HOME") or "") .. "/.co
 package.path = ENIGMA_DIR .. "/scripts/?.lua;" .. package.path
 local env     = require("env")
 local surface = require("surface")
+local scale   = require("scale")   -- ENIGMA_WIDTH sizing; layout below is in native px
 
 local MAP_X  = 2
 local MAP_Y  = 2
@@ -197,6 +198,7 @@ function conky_draw_worldmap()
     local cs, owns = surface.get()
     if cs == nil then return end
     local cr = cairo_create(cs)
+    scale.apply(cr)
 
     -- clip everything to the map rectangle
     cairo_rectangle(cr, MAP_X, MAP_Y, MAP_W, MAP_H)

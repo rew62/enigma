@@ -17,6 +17,8 @@ try_require("draw_bg")
 try_require("nowplaying")
 try_require("volume")
 local surface = require("surface")
+local scale   = require("scale")
+scale.set(scale.factor(162))   -- ENIGMA_WIDTH; native window 162 px (see nowplaying.rc)
 
 -- ============================================================
 -- conky_main  (lua_draw_hook_pre)
@@ -32,6 +34,7 @@ function conky_main()
     local cs, owns = surface.get()
     if cs == nil then return end
     local cr = cairo_create(cs)
+    scale.apply(cr)   -- everything below is laid out in native px
 
     -- 2. Now Playing section  (top of window, y-offset = 15)
     draw_nowplaying(cr, 15)
@@ -106,7 +109,7 @@ function conky_mouse_hook(event)
         end
     end
 
-    local x, y = event.x, event.y
+    local x, y = event.x / scale.get(), event.y / scale.get()   -- native px
     if y < VOL_SECTION_Y then return false end
 
     -- scroll anywhere in the volume section: conky reports the wheel as type
@@ -123,7 +126,7 @@ function conky_mouse_hook(event)
         return false
     end
 
-    local win_w   = conky_window and conky_window.width or 154
+    local win_w   = conky_window and conky_window.width / scale.get() or 154
     local margin  = 2
     local icon_sz = 16
     local bar_x   = margin + icon_sz + 4

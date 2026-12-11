@@ -3,6 +3,8 @@
 -- Called from loadall.lua with a shared Cairo context
 -- v1 2026-07-04 @rew62
 
+local scale = require("scale")   -- ENIGMA_WIDTH factor (set by nowplaying-loadall.lua)
+
 local function rgb_to_rgba(color, alpha)
     return ((color / 0x10000) % 0x100) / 255,
            ((color / 0x100)   % 0x100) / 255,
@@ -137,7 +139,7 @@ function draw_volume(cr, y_off)
     local vol_pct, muted = get_volume_state()
     local vol_str = string.format("%d%%", vol_pct)
 
-    local win_w    = conky_window and conky_window.width or 154
+    local win_w    = conky_window and conky_window.width / scale.get() or 154   -- native px
     local margin   = 2
     local icon_sz  = 16
 
