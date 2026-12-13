@@ -170,7 +170,7 @@ With no arguments it launches the `default` group. Use `etmux help` to list all 
 | `extras` | `a sd3 t zen zkr e` |
 | `column1` | `ec em wt wf c ecg ev` (auto-stacked, see below) |
 | `column2` | `m si g` (auto-stacked, see below) |
-| `rew4` | `ec c3 em wt wf xn m sd3` (pinned column, 180 px unless `size=` says otherwise) |
+| `rew4` | `ec c3 wt wf em m xn sd3` (pinned column at 180 px, dial at 280 px beside it; `size=` sets the column width and scales the dial to match) |
 
 **Widget Codes:**
 
@@ -196,7 +196,7 @@ With no arguments it launches the `default` group. Use `etmux help` to list all 
 | `mp` | `widgets/playerctl.rc` | Now Playing sidepanel |
 | `msi` | `widgets/song-info.rc` | Song info (legacy) |
 | `sd` | `widgets/solar_dial2.lua` | Solar dial ring |
-| `sd3` | `widgets/solar_dial3.lua` | Solar dial, 200 px or any `size=`; `Shift`+click adds a system meter ring (the dial shrinks to fit it) |
+| `sd3` | `widgets/solar_dial3.lua` | Solar dial + system meter ring, 250 px or any `size=`; `Shift`+click hides the ring and the dial grows to fill the window |
 | `si` | `widgets/indices2.rc` | Stock indices |
 | `st` | `widgets/ticker.rc` | Stock price table |
 | `t` | `widgets/enigma-clock.lua` | Minimal ring clock |

@@ -2,8 +2,8 @@
 -- solar_dial2.lua with the outer readout ring from lua_orrery.lua wrapped around it:
 -- CPU, MEM, CPU temp, ROOT and HOME as arcs coloured green → yellow → red by load,
 -- labelled with text that follows the curve.
--- The window is exactly as wide as the dial: 200 px, or size=<px> on the command
--- line. With the meter ring on, dial and ring shrink to fit the same window.
+-- The window is 250 px, or size=<px> on the command line. Dial + ring fill it
+-- (a 200 px dial at 250); with the ring hidden the dial alone fills it.
 -- v1 2026-07-04 @rew62   (solar_dial3 2026-09-28)
 
 if not conky then require 'cairo'; pcall(require, 'cairo_xlib') end  -- conky 1.22+ splits xlib fns into cairo_xlib; no-op on older builds
@@ -28,11 +28,11 @@ local window  = try_require("window")
 local surface = try_require("surface")
 local scale   = try_require("scale")
 
-local SIZE = scale.requested() or 200   -- window width = height = dial diameter, px
+local SIZE = scale.requested() or 250   -- window width = height, px
 
 -- ── Configuration ─────────────────────────────────────────────────────────
 local C = {
-    show_meters = false,  -- system meter ring off at startup; Shift+left-click toggles it
+    show_meters = true,   -- system meter ring on at startup; Shift+left-click toggles it
 
     lat = 40.7128, lon = -74.0060,   -- overridden by .env
 
@@ -641,7 +641,7 @@ end
 if conky then
   conky.config = {
 -- ─────────────────────────────────────────────────────────────────────────────
---  Solar Dial 3  –  dial + system meter ring, window = dial size
+--  Solar Dial 3  –  dial + system meter ring, 250 px window
 -- ─────────────────────────────────────────────────────────────────────────────
 
 -- Window
@@ -658,7 +658,7 @@ if conky then
 -- Size & position
     alignment             = 'bottom_middle',
     gap_x                 =  0,
-    gap_y                 =  130,
+    gap_y                 =  105,
     minimum_width         = SIZE,
     minimum_height        = SIZE,
     maximum_width         = SIZE,

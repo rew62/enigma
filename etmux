@@ -97,7 +97,7 @@ NAMED_GROUPS[rew]="ec em wt wf c ecg ev m si a sd3 zen zkr e xn x-rw-s x-rw-m x-
 PIN[rew:ec]="7 52"         PIN[rew:em]="7 206"       PIN[rew:wt]="7 309"
 PIN[rew:wf]="8 374"        PIN[rew:c]="7 478"        PIN[rew:ecg]="7 852"
 PIN[rew:ev]="5 1139"       PIN[rew:m]="174 54"       PIN[rew:si]="170 357"
-PIN[rew:a]="-1125 106"     PIN[rew:sd3]="-1121 858"  PIN[rew:zen]="360 0"
+PIN[rew:a]="-1125 106"     PIN[rew:sd3]="-1121 833"  PIN[rew:zen]="360 0"
 PIN[rew:zkr]="3096 643"    PIN[rew:e]="171 501"      PIN[rew:xn]="3285 1274"
 PIN[rew:x-rw-s]="0 0"      PIN[rew:x-rw-m]="0 0"
 PIN[rew:x-og]="-576 362"   PIN[rew:x-hz]="-587 634"
@@ -105,28 +105,32 @@ PIN[rew:x-og]="-576 362"   PIN[rew:x-hz]="-587 634"
 NAMED_GROUPS[rew2]="ec c2 em wt wf xn m sd3"
 PIN[rew2:ec]="5 50"        PIN[rew2:c2]="3284 203"   PIN[rew2:em]="7 363"
 PIN[rew2:wt]="6 463"       PIN[rew2:wf]="7 514"      PIN[rew2:xn]="3281 609"
-PIN[rew2:m]="2 687"        PIN[rew2:sd3]="-1400 1123"
+PIN[rew2:m]="2 687"        PIN[rew2:sd3]="-1400 1098"
 # rew3: captured 2026-12-11 from the live desktop, verified the same way
 NAMED_GROUPS[rew3]="ec c3 em wt wf xn m sd3"
 PIN[rew3:ec]="5 50"        PIN[rew3:c3]="3071 52"    PIN[rew3:em]="6 362"
 PIN[rew3:wt]="6 206"       PIN[rew3:wf]="5 266"      PIN[rew3:xn]="3277 477"
-PIN[rew3:m]="7 556"        PIN[rew3:sd3]="-1446 937"
-# rew4: captured 2026-12-13 from the live desktop at 180 px (default size in WIDTH
-# below). All top_right, so the whole group can be rescaled about that corner.
-NAMED_GROUPS[rew4]="ec c3 em wt wf xn m sd3"
+PIN[rew3:m]="7 556"        PIN[rew3:sd3]="-1446 912"
+# rew4: one column in screen order, 5 px gaps, right edges flush; the dial stands
+# apart to its left. Positions are for the WIDTH sizes below. All top_right, so
+# the whole group can be rescaled about that corner.
+NAMED_GROUPS[rew4]="ec c3 wt wf em m xn sd3"
 PIN[rew4:ec]="5 50 top_right"     PIN[rew4:c3]="3 227 top_right"
-PIN[rew4:wt]="6 422 top_right"    PIN[rew4:wf]="9 492 top_right"
-PIN[rew4:em]="8 598 top_right"    PIN[rew4:sd3]="0 727 top_right"
-PIN[rew4:m]="10 920 top_right"    PIN[rew4:xn]="9 1270 top_right"
+PIN[rew4:wt]="5 418 top_right"    PIN[rew4:wf]="6 493 top_right"
+PIN[rew4:em]="5 612 top_right"    PIN[rew4:m]="7 734 top_right"
+PIN[rew4:xn]="8 1076 top_right"   PIN[rew4:sd3]="220 65 top_right"
 
 # --- Widget widths: one widget file, any size ---
 # "etmux <codes/group> size=<px>" launches every widget listed in NATIVE with
 # size=<px> on its conky command line; the widget makes its window exactly that
-# wide (scripts/scale.lua). Without it: the group's WIDTH, else native size.
+# wide (scripts/scale.lua). Without it: WIDTH[group:code], else the group's
+# WIDTH, else native size.
 # PIN_WIDTH is the size a group's pins were captured at; at any other size the
-# pins are rescaled about the top-right corner (PIN_X0, PIN_Y0).
+# pins are rescaled about the top-right corner (PIN_X0, PIN_Y0), and members
+# with their own WIDTH keep their proportion to the rest.
 declare -A WIDTH PIN_WIDTH
 WIDTH[rew4]=180   PIN_WIDTH[rew4]=180
+WIDTH[rew4:sd3]=280   # a 224 px dial plus its meter ring
 PIN_X0=0  PIN_Y0=50
 SIZE_MIN=120  SIZE_MAX=1200           # same limits as scripts/scale.lua
 
@@ -135,7 +139,7 @@ SIZE_MIN=120  SIZE_MAX=1200           # same limits as scripts/scale.lua
 declare -A NATIVE
 NATIVE[ec]="154 2"   NATIVE[em]="154 2"   NATIVE[wt]="154 2"
 NATIVE[wf]="156 3"   NATIVE[xn]="160 5"   NATIVE[m]="162 4"
-NATIVE[c3]="200 0"   NATIVE[sd3]="200 0"
+NATIVE[c3]="200 0"   NATIVE[sd3]="250 0"
 
 # Move one pin coordinate from size $3 to size $4 about origin $2 (rounded)
 scale_pin() {
@@ -291,7 +295,7 @@ show_help() {
     echo "    msi         Song Info (legacy)"
     echo "    r           RSS (alien suite)"
     echo "    sd          Solar Dial Ring              (200px)"
-    echo "    sd3         Solar Dial + System Ring     (200px, any size)"
+    echo "    sd3         Solar Dial + System Ring     (250px, any size)"
     echo "    si          Stock Indices                (150px)"
     echo "    st          Stocks                       (150px)"
     echo "    t           Clock (sweep rings)"
@@ -532,6 +536,10 @@ for arg in "$@"; do
                 POS_X[$c]=$px  POS_Y[$c]=$py  POS_A[$c]=$pa
             fi
             [ -n "$gsize" ] && W_OF[$c]="$gsize"
+            if [ -n "$gsize" ] && [ -n "${WIDTH[$arg:$c]}" ]; then
+                w=$(scale_pin "${WIDTH[$arg:$c]}" 0 "${WIDTH[$arg]}" "$gsize")
+                W_OF[$c]=$(( w > SIZE_MAX ? SIZE_MAX : w < SIZE_MIN ? SIZE_MIN : w ))
+            fi
         done
     else
         expanded+=("$arg")
