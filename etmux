@@ -96,10 +96,10 @@ COLUMN_X[column2]=170  COLUMN_Y[column2]=50
 declare -A PIN
 NAMED_GROUPS[rew]="ec em wt wf c ecg ev m si a sd3 zen zkr e xn x-rw-s x-rw-m x-og x-hz"
 PIN[rew:ec]="7 52"         PIN[rew:em]="7 206"       PIN[rew:wt]="7 309"
-PIN[rew:wf]="8 374"        PIN[rew:c]="7 478"        PIN[rew:ecg]="7 852"
-PIN[rew:ev]="5 1139"       PIN[rew:m]="174 54"       PIN[rew:si]="170 357"
+PIN[rew:wf]="8 374"        PIN[rew:c]="7 478"        PIN[rew:ecg]="7 867"
+PIN[rew:ev]="5 1154"       PIN[rew:m]="174 54"       PIN[rew:si]="170 357"
 PIN[rew:a]="-1125 106"     PIN[rew:sd3]="-1121 833"  PIN[rew:zen]="360 0"
-PIN[rew:zkr]="3096 643"    PIN[rew:e]="171 501"      PIN[rew:xn]="3285 1274"
+PIN[rew:zkr]="3096 643"    PIN[rew:e]="171 501"      PIN[rew:xn]="3285 1279"
 PIN[rew:x-rw-s]="0 0"      PIN[rew:x-rw-m]="0 0"
 PIN[rew:x-og]="-576 362"   PIN[rew:x-hz]="-587 634"
 # rew2: captured 2026-12-11 from the live desktop, verified the same way
@@ -109,9 +109,9 @@ PIN[rew2:wt]="6 463"       PIN[rew2:wf]="7 514"      PIN[rew2:xn]="3281 609"
 PIN[rew2:m]="2 687"        PIN[rew2:sd3]="-1400 1098"
 # rew3: captured 2026-12-11 from the live desktop, verified the same way
 NAMED_GROUPS[rew3]="ec c3 em wt wf xn m sd3"
-PIN[rew3:ec]="5 50"        PIN[rew3:c3]="3071 52"    PIN[rew3:em]="6 362"
+PIN[rew3:ec]="5 50"        PIN[rew3:c3]="3071 52"    PIN[rew3:em]="6 370"
 PIN[rew3:wt]="6 206"       PIN[rew3:wf]="5 266"      PIN[rew3:xn]="3277 477"
-PIN[rew3:m]="7 556"        PIN[rew3:sd3]="-1446 912"
+PIN[rew3:m]="7 556"        PIN[rew3:sd3]="-1422 912"
 # rew4: one column in screen order, 5 px gaps, right edges flush; the dial stands
 # apart to its left, and the arc left of that. Positions are for the WIDTH sizes below. All top_right, so
 # the whole group can be rescaled about that corner.
