@@ -3,7 +3,7 @@
 -- Called from loadall.lua with a shared Cairo context
 -- v1 2026-07-04 @rew62
 
-local scale = require("scale")   -- ENIGMA_WIDTH factor (set by nowplaying-loadall.lua)
+local scale = require("scale")   -- size=<px> factor (set by nowplaying-loadall.lua)
 
 local image_path = '/dev/shm/'
 

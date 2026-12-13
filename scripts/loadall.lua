@@ -204,7 +204,7 @@ end
 local function setup_weather(cfg)
     local window = require("window")
     local scale  = require("scale")
-    -- ENIGMA_WIDTH: the draw module scales itself via scale.apply(); the
+    -- size=<px>: the draw module scales itself via scale.apply(); the
     -- background + dividers below stay in device pixels at the scaled size
     scale.set(scale.factor(cfg.base_width))
     local tw, th = scale.px(cfg.target_width), scale.px(cfg.target_height)
@@ -254,7 +254,7 @@ end
 local function setup_terminator(cfg)
     local window = require("window")
     local scale  = require("scale")
-    scale.set(scale.factor(cfg.base_width))   -- ENIGMA_WIDTH; worldmap.lua applies it
+    scale.set(scale.factor(cfg.base_width))   -- size=<px>; worldmap.lua applies it
 
     function conky_mouse_hook(event)
         return window.handle_mouse(event)
@@ -374,7 +374,7 @@ if cfg then
     for k, v in pairs(wc.globals or {}) do _G[k] = v end
     cfg.target_width  = wc.target_width  or cfg.target_width
     cfg.target_height = wc.target_height or cfg.target_height
-    -- native window width, the base ENIGMA_WIDTH scales from (scripts/scale.lua);
+    -- native window width, the base size=<px> scales from (scripts/scale.lua);
     -- must match the base the widget's .rc passes to scale.factor()
     cfg.base_width    = wc.base_width or cfg.target_width
 

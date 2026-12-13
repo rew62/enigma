@@ -37,7 +37,7 @@ local window  = try_require("window")
 local surface = try_require("surface")
 local scale   = try_require("scale")
 
--- ENIGMA_WIDTH=<px> scales the whole widget (scripts/scale.lua); native = 154 x 149
+-- size=<px> scales the whole widget (scripts/scale.lua); native = 154 x 149
 local BASE_W, BASE_H, MARGIN = 154, 149, 2
 local S = scale.factor(BASE_W)
 scale.set(S)

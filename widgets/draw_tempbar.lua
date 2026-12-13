@@ -11,7 +11,7 @@ package.path = package.path .. ";./?.lua;../?.lua;"
     .. (os.getenv("ENIGMA_DIR") or (os.getenv("HOME") or "") .. "/.conky/enigma") .. "/scripts/?.lua"
 
 local surface = require("surface")
-local scale   = require("scale")   -- ENIGMA_WIDTH sizing; layout below is in native 154 px
+local scale   = require("scale")   -- size=<px> sizing; layout below is in native 154 px
 
 local SFNT             = "Sans"
 local FONT_EMOJI       = "Noto Sans Symbols2"

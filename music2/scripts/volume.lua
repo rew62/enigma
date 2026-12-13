@@ -3,7 +3,7 @@
 -- Called from loadall.lua with a shared Cairo context
 -- v1 2026-07-04 @rew62
 
-local scale = require("scale")   -- ENIGMA_WIDTH factor (set by nowplaying-loadall.lua)
+local scale = require("scale")   -- size=<px> factor (set by nowplaying-loadall.lua)
 
 local function rgb_to_rgba(color, alpha)
     return ((color / 0x10000) % 0x100) / 255,

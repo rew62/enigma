@@ -89,6 +89,7 @@ COLUMN_X[column2]=170  COLUMN_Y[column2]=50
 # --- Pinned groups: fixed per-widget -x/-y instead of rc coordinates ---
 # PIN[group:code]="gap_x gap_y", in each widget's own rc alignment (gap_x runs
 # right-to-left for *_right AND *_middle; gap_y bottom-to-top for bottom_*).
+# An optional third field overrides the alignment: PIN[g:c]="x y top_right".
 # Captured 2026-10-15 from a live desktop: each value was confirmed by
 # launching a test copy and matching its window to the running one.
 declare -A PIN
@@ -96,7 +97,7 @@ NAMED_GROUPS[rew]="ec em wt wf c ecg ev m si a sd3 zen zkr e xn x-rw-s x-rw-m x-
 PIN[rew:ec]="7 52"         PIN[rew:em]="7 206"       PIN[rew:wt]="7 309"
 PIN[rew:wf]="8 374"        PIN[rew:c]="7 478"        PIN[rew:ecg]="7 852"
 PIN[rew:ev]="5 1139"       PIN[rew:m]="174 54"       PIN[rew:si]="170 357"
-PIN[rew:a]="-1125 106"     PIN[rew:sd3]="-1121 823"  PIN[rew:zen]="360 0"
+PIN[rew:a]="-1125 106"     PIN[rew:sd3]="-1121 858"  PIN[rew:zen]="360 0"
 PIN[rew:zkr]="3096 643"    PIN[rew:e]="171 501"      PIN[rew:xn]="3285 1274"
 PIN[rew:x-rw-s]="0 0"      PIN[rew:x-rw-m]="0 0"
 PIN[rew:x-og]="-576 362"   PIN[rew:x-hz]="-587 634"
@@ -104,27 +105,44 @@ PIN[rew:x-og]="-576 362"   PIN[rew:x-hz]="-587 634"
 NAMED_GROUPS[rew2]="ec c2 em wt wf xn m sd3"
 PIN[rew2:ec]="5 50"        PIN[rew2:c2]="3284 203"   PIN[rew2:em]="7 363"
 PIN[rew2:wt]="6 463"       PIN[rew2:wf]="7 514"      PIN[rew2:xn]="3281 609"
-PIN[rew2:m]="2 687"        PIN[rew2:sd3]="-1400 1088"
+PIN[rew2:m]="2 687"        PIN[rew2:sd3]="-1400 1123"
 # rew3: captured 2026-12-11 from the live desktop, verified the same way
 NAMED_GROUPS[rew3]="ec c3 em wt wf xn m sd3"
 PIN[rew3:ec]="5 50"        PIN[rew3:c3]="3071 52"    PIN[rew3:em]="6 362"
 PIN[rew3:wt]="6 206"       PIN[rew3:wf]="5 266"      PIN[rew3:xn]="3277 477"
-PIN[rew3:m]="7 556"        PIN[rew3:sd3]="-1446 902"
-# rew4: rew3 at 200 px (WIDTH below), captured 2026-12-11 at that size, verified the same way
+PIN[rew3:m]="7 556"        PIN[rew3:sd3]="-1446 937"
+# rew4: captured 2026-12-13 from the live desktop at 180 px (default size in WIDTH
+# below). All top_right, so the whole group can be rescaled about that corner.
 NAMED_GROUPS[rew4]="ec c3 em wt wf xn m sd3"
-PIN[rew4:ec]="5 50"        PIN[rew4:c3]="3237 250"   PIN[rew4:em]="10 467"
-PIN[rew4:wt]="10 603"      PIN[rew4:wf]="14 683"     PIN[rew4:xn]="3234 813"
-PIN[rew4:m]="11 908"       PIN[rew4:sd3]="-1377 1125"
+PIN[rew4:ec]="5 50 top_right"     PIN[rew4:c3]="3 227 top_right"
+PIN[rew4:wt]="6 422 top_right"    PIN[rew4:wf]="9 492 top_right"
+PIN[rew4:em]="8 598 top_right"    PIN[rew4:sd3]="0 727 top_right"
+PIN[rew4:m]="10 920 top_right"    PIN[rew4:xn]="9 1270 top_right"
 
 # --- Widget widths: one widget file, any size ---
-# WIDTH[group:code]=<px> launches that group member with ENIGMA_WIDTH=<px> in
-# its tmux pane's environment (tmux -e, so the pane still shows a plain
-# "conky -c rc"); the widget scales its whole drawing to a window that many px
-# wide (scripts/scale.lua). Unset = native size. Converted widgets so far:
-# ec em wt wf xn m. Pins in a sized group must be captured at that size.
-declare -A WIDTH
-WIDTH[rew4:ec]=200  WIDTH[rew4:em]=200  WIDTH[rew4:wt]=200
-WIDTH[rew4:wf]=200  WIDTH[rew4:xn]=200  WIDTH[rew4:m]=200
+# "etmux <codes/group> size=<px>" launches every widget listed in NATIVE with
+# size=<px> on its conky command line; the widget makes its window exactly that
+# wide (scripts/scale.lua). Without it: the group's WIDTH, else native size.
+# PIN_WIDTH is the size a group's pins were captured at; at any other size the
+# pins are rescaled about the top-right corner (PIN_X0, PIN_Y0).
+declare -A WIDTH PIN_WIDTH
+WIDTH[rew4]=180   PIN_WIDTH[rew4]=180
+PIN_X0=0  PIN_Y0=50
+SIZE_MIN=120  SIZE_MAX=1200           # same limits as scripts/scale.lua
+
+# Widgets that take size=<px>: "native window width, border offset per side".
+# column_offset reads this too, since their rc computes minimum_width.
+declare -A NATIVE
+NATIVE[ec]="154 2"   NATIVE[em]="154 2"   NATIVE[wt]="154 2"
+NATIVE[wf]="156 3"   NATIVE[xn]="160 5"   NATIVE[m]="162 4"
+NATIVE[c3]="200 0"   NATIVE[sd3]="200 0"
+
+# Move one pin coordinate from size $3 to size $4 about origin $2 (rounded)
+scale_pin() {
+    local n=$(( ($1 - $2) * $4 )) half=$(( $3 / 2 ))
+    (( n < 0 )) && half=$(( -half ))
+    echo $(( $2 + (n + half) / $3 ))
+}
 
 # Measured window heights (px, includes border_inner_margin), used when no
 # live measurement exists in HEIGHTS_DIR yet. Measured 2026-07-03.
@@ -176,7 +194,8 @@ widget_height() {
     if [ "$rc" = "multimon.rc" ]; then
         h=$(multimon_height) && { echo "$h"; return 0; }
     fi
-    if [ -r "$HEIGHTS_DIR/$rc" ]; then
+    # resizable widgets: the live file may hold a size=<px> height, so skip it
+    if [ -z "${NATIVE[$code]}" ] && [ -r "$HEIGHTS_DIR/$rc" ]; then
         h=$(<"$HEIGHTS_DIR/$rc")
         [[ "$h" =~ ^[0-9]+$ ]] && { echo "$h"; return 0; }
     fi
@@ -193,15 +212,17 @@ widget_height() {
 # coordinates. Echoes the widget's total border offset, i.e. how far the
 # window edge sits outside the gap_x/gap_y content anchor.
 column_offset() {
-    local rc_path="$1" mw inner outer bw align off
+    local rc_path="$1" code="$2" mw inner outer bw align off win
     mw=$(grep -oP "^\s*minimum_width\s*=\s*\K[0-9]+" "$rc_path" | tail -1)
     inner=$(grep -oP "^\s*border_inner_margin\s*=\s*\K[0-9]+" "$rc_path" | tail -1)
     outer=$(grep -oP "^\s*border_outer_margin\s*=\s*\K[0-9]+" "$rc_path" | tail -1)
     bw=$(grep -oP "^\s*border_width\s*=\s*\K[0-9]+" "$rc_path" | tail -1)
     align=$(grep -oP "^\s*alignment\s*=\s*['\"]\K[a-z_]+" "$rc_path" | tail -1)
     off=$(( ${inner:-3} + ${outer:-1} + ${bw:-1} ))
+    win=$(( ${mw:-0} + 2*off ))
+    [ -n "${NATIVE[$code]}" ] && read -r win off <<< "${NATIVE[$code]}"
     [ "$align" = "top_right" ] || return 1
-    [ -n "$mw" ] && (( mw + 2*off >= 150 && mw + 2*off <= 164 )) || return 1
+    (( win >= 150 && win <= 164 )) || return 1
     echo "$off"
 }
 
@@ -209,7 +230,7 @@ column_offset() {
 # height-unknown widgets are skipped: they launch at native coordinates and
 # don't reserve a slot. Already-running widgets keep their slot reserved, so
 # re-running a column only fills in the missing widgets at the right offsets.
-declare -A POS_X POS_Y W_OF
+declare -A POS_X POS_Y POS_A W_OF
 stack_column() {
     local col="$1"; shift
     local x="${COLUMN_X[$col]:-5}" y="${COLUMN_Y[$col]:-50}"
@@ -218,7 +239,7 @@ stack_column() {
         rc_path=$(resolve_rc_path "$code") || { echo "$col: unknown code '$code'"; continue; }
         rc="${rc_path##*/}"
         [ -f "$rc_path" ] || continue
-        if ! m=$(column_offset "$rc_path"); then
+        if ! m=$(column_offset "$rc_path" "$code"); then
             echo "$col: $code ($rc) is not a column-width top_right widget — native position"
             continue
         fi
@@ -245,7 +266,7 @@ stack_column() {
 
 # --- Help ---
 show_help() {
-    echo "Usage: $(basename "$0") [codes...]"
+    echo "Usage: $(basename "$0") [codes...] [size=<px>]"
     echo ""
     echo "  Codes:"
     echo "    all         launch everything"
@@ -253,7 +274,7 @@ show_help() {
     echo "    auzia       Auzia rings"
     echo "    c           Multi-Month Calendar         (150px)"
     echo "    c2          Rew Calendar (light/dark, hover delta) (150px)"
-    echo "    c3          Rew Calendar v4                (200px)"
+    echo "    c3          Rew Calendar v4                (200px, any size)"
     echo "    e           Earth                        (150px)"
     echo "    ec          Calendar                     (150px)"
     echo "    ed          Enigma Disk Monitor          (150px)"
@@ -270,7 +291,7 @@ show_help() {
     echo "    msi         Song Info (legacy)"
     echo "    r           RSS (alien suite)"
     echo "    sd          Solar Dial Ring              (200px)"
-    echo "    sd3         Solar Dial + System Ring     (270px)"
+    echo "    sd3         Solar Dial + System Ring     (200px, any size)"
     echo "    si          Stock Indices                (150px)"
     echo "    st          Stocks                       (150px)"
     echo "    t           Clock (sweep rings)"
@@ -296,7 +317,12 @@ show_help() {
     echo "  (measured heights + ${COLUMN_GAP}px gap); other groups/codes launch at"
     echo "  native rc coordinates, except groups with PIN[group:code] entries."
     echo ""
+    echo "  size=<px> sets the window width ($SIZE_MIN-$SIZE_MAX) of the widgets that can"
+    echo "  resize: $(printf '%s\n' "${!NATIVE[@]}" | sort | xargs). Others keep their own size."
+    echo "  Not used by column* groups."
+    echo ""
     echo "  Example: $(basename "$0") t wc wf a"
+    echo "           $(basename "$0") rew4 size=200"
     echo ""
     echo "  goto [code]   jump straight to the pane running that widget"
     echo "                (no code: fzf picker over all running panes)"
@@ -417,6 +443,22 @@ cmd_repack() {
     echo "Repacked $(tmux list-panes -s -t "$SESSION" | wc -l) panes into $(tmux list-windows -t "$SESSION" | wc -l) windows."
 }
 
+# --- size=<px>: may appear anywhere among the arguments ---
+SIZE=""
+args=()
+for arg in "$@"; do
+    if [[ "$arg" =~ ^-*size=(.*)$ ]]; then
+        SIZE="${BASH_REMATCH[1]%px}"
+        if ! [[ "$SIZE" =~ ^[1-9][0-9]{0,4}$ ]] || (( SIZE < SIZE_MIN || SIZE > SIZE_MAX )); then
+            echo "Bad $arg: want size=$SIZE_MIN to size=$SIZE_MAX"
+            exit 1
+        fi
+    else
+        args+=("$arg")
+    fi
+done
+set -- "${args[@]}"
+
 # --- Input check ---
 if [ "$#" -eq 0 ]; then
     set -- "default"
@@ -474,13 +516,26 @@ for arg in "$@"; do
     elif [[ -n "${NAMED_GROUPS[$arg]}" ]]; then
         read -ra gcodes <<< "${NAMED_GROUPS[$arg]}"
         expanded+=("${gcodes[@]}")
-        [[ "${arg,,}" == column* ]] && stack_column "$arg" "${gcodes[@]}"
+        gsize="${SIZE:-${WIDTH[$arg]}}"
+        if [[ "${arg,,}" == column* ]]; then
+            [ -n "$SIZE" ] && echo "$arg: size= ignored (columns stack at native size)"
+            gsize=""
+            stack_column "$arg" "${gcodes[@]}"
+        fi
         for c in "${gcodes[@]}"; do
-            [ -n "${PIN[$arg:$c]}" ] && read -r 'POS_X[$c]' 'POS_Y[$c]' <<< "${PIN[$arg:$c]}"
-            [ -n "${WIDTH[$arg:$c]}" ] && W_OF[$c]="${WIDTH[$arg:$c]}"
+            if [ -n "${PIN[$arg:$c]}" ]; then
+                read -r px py pa <<< "${PIN[$arg:$c]}"
+                if [ -n "$gsize" ] && [ -n "${PIN_WIDTH[$arg]}" ]; then
+                    px=$(scale_pin "$px" "$PIN_X0" "${PIN_WIDTH[$arg]}" "$gsize")
+                    py=$(scale_pin "$py" "$PIN_Y0" "${PIN_WIDTH[$arg]}" "$gsize")
+                fi
+                POS_X[$c]=$px  POS_Y[$c]=$py  POS_A[$c]=$pa
+            fi
+            [ -n "$gsize" ] && W_OF[$c]="$gsize"
         done
     else
         expanded+=("$arg")
+        [ -n "$SIZE" ] && W_OF[$arg]="$SIZE"
     fi
 done
 set -- "${expanded[@]}"
@@ -567,25 +622,24 @@ for code in "${FILTERED[@]}"; do
     # COLUMN/PIN group member: override position (keep flags after "-c $rc" so
     # the pgrep already-running pattern above still matches)
     if [ -n "${POS_X[$code]}" ]; then
-        cmd="conky -c $rc -x ${POS_X[$code]} -y ${POS_Y[$code]}"
+        cmd="conky -c $rc${POS_A[$code]:+ -a ${POS_A[$code]}} -x ${POS_X[$code]} -y ${POS_Y[$code]}"
     fi
 
-    # sized group member: ENIGMA_WIDTH goes into this pane's environment only
-    envopt=()
-    [ -n "${W_OF[$code]}" ] && envopt=(-e "ENIGMA_WIDTH=${W_OF[$code]}")
+    # resizable widget: conky ignores the extra word, the widget reads it
+    [ -n "${W_OF[$code]}" ] && [ -n "${NATIVE[$code]}" ] && cmd+=" size=${W_OF[$code]}"
 
     # --- New window every N panes ---
     if (( pane % PANES_PER_WINDOW == 0 )); then
         if (( pane == 0 )); then
-            tmux new-session -d -s "$SESSION" -n "Conky-1" -c "$full_dir" "${envopt[@]}"
+            tmux new-session -d -s "$SESSION" -n "Conky-1" -c "$full_dir"
         else
             ((win++))
-            tmux new-window -t "$SESSION:$win" -n "Conky-$((win+1))" -c "$full_dir" "${envopt[@]}"
+            tmux new-window -t "$SESSION:$win" -n "Conky-$((win+1))" -c "$full_dir"
         fi
         tmux send-keys -t "$SESSION:$win.0" "$cmd" C-m
         tmux select-pane -t "$SESSION:$win.0" -T "$rc"
     else
-        tmux split-window -t "$SESSION:$win" -c "$full_dir" "${envopt[@]}"
+        tmux split-window -t "$SESSION:$win" -c "$full_dir"
         tmux select-layout -t "$SESSION:$win" tiled
         tmux send-keys -t "$SESSION:$win" "$cmd" C-m
         tmux select-pane -t "$SESSION:$win" -T "$rc"

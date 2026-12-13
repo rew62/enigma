@@ -49,7 +49,7 @@ local IDLE_ALPHA = 0.2                         -- arrow alpha when that directio
 
 local W, H       = 150, 66
 
--- ENIGMA_WIDTH=<px> scales the whole widget (scripts/scale.lua). Native window
+-- size=<px> scales the whole widget (scripts/scale.lua). Native window
 -- = 160 x 76: W x H plus conky's default 3 px margin + 1 px outer + 1 px border
 local scale  = require("scale")
 local EDGE   = 5

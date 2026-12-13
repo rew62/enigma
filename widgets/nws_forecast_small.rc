@@ -4,7 +4,7 @@
 local HOME       = os.getenv("HOME") or ""
 local ENIGMA_DIR = os.getenv("ENIGMA_DIR") or (HOME .. "/.conky/enigma")
 
--- ENIGMA_WIDTH=<px> scales the whole widget (scripts/scale.lua); native = 156 x 100
+-- size=<px> scales the whole widget (scripts/scale.lua); native = 156 x 100
 -- (150 x 94 + 2 inner margin + conky's default 1 px border, each side)
 local scale  = dofile(ENIGMA_DIR .. "/scripts/scale.lua")
 local S      = scale.factor(156)

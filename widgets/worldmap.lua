@@ -12,7 +12,7 @@ local ENIGMA_DIR = os.getenv("ENIGMA_DIR") or (os.getenv("HOME") or "") .. "/.co
 package.path = ENIGMA_DIR .. "/scripts/?.lua;" .. package.path
 local env     = require("env")
 local surface = require("surface")
-local scale   = require("scale")   -- ENIGMA_WIDTH sizing; layout below is in native px
+local scale   = require("scale")   -- size=<px> sizing; layout below is in native px
 
 local MAP_X  = 2
 local MAP_Y  = 2

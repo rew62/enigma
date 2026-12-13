@@ -16,7 +16,7 @@
 --   Alt+drag / Ctrl+left-click / Ctrl+right-click → shared window.lua controls
 --
 -- Lua functions first; conky.config/text guarded by `if conky`.
--- v4 2026-12-11 @rew62  (v3 at 150 px; v4 scaled to 200 px to match solar_dial3's dial)
+-- v4 2026-12-11 @rew62  (v3 at 150 px; v4 is any width: size=<px> on the command line, default 200)
 
 if not conky then require 'cairo'; pcall(require, 'cairo_xlib') end
 
@@ -36,6 +36,7 @@ end
 
 local window  = try_require("window")
 local surface = try_require("surface")
+local scale   = try_require("scale")
 
 -- ── User config ───────────────────────────────────────────────────────────────
 local FONT        = "Roboto Condensed"  -- stand-in for 'Open Sans Condensed'
@@ -44,20 +45,46 @@ local START_DARK  = true                -- mode used when no saved mode exists
 local MODE_FILE   = (os.getenv("XDG_CACHE_HOME") or ((os.getenv("HOME") or "") .. "/.cache"))
                     .. "/rew-calendar-v4.mode"
 
--- geometry: 1 px border + 3 px edge + 7 × 24 px cells + 6 × 4 px spacing + 3 px edge + 1 px border = 200
-local W          = 200    -- solar_dial3's visible dial (meter ring hidden)
-local SP         = 4      -- spacing between boxes
-local EDGE       = 3      -- spacing between the outer border and the boxes
-local CW, CH     = 24, 23 -- date box (border included)
-local HEAD_H     = 16     -- weekday header row
-local DET_H      = 17     -- details row
-local ROWS       = 6      -- fixed, so the stack height never changes
+-- SIZE is the widget width in px; everything else is worked out from it.
+-- Override per run:  conky -c rew-calendar-v4.lua size=180
+local SIZE       = 200
+local W          = scale.requested() or SIZE
+local SCALE      = W / 150                          -- the design size is v3's 150 px
 
-local DAY_FS     = 15     -- date numbers
-local HEAD_FS    = 12     -- Sun..Sat
-local NEW_FS     = 9      -- "Dec" / "2026" in the 1st-of-month cell
-local DET_FS     = 12
-local DET_R      = 4      -- details pill corner radius
+local function px(v) return math.max(1, math.floor(v * SCALE)) end              -- whole px
+local function pt(v) return math.floor(v * SCALE * 2 + 0.5) / 2 end             -- nearest 0.5
+
+-- Boxes, gaps and edges must be whole px AND add up to exactly W:
+--   W = 1 border + EDGE + 7 * CW + 6 * SP + EDGE + 1 border
+-- so try the sizes near the scaled design (18 / 3 / 2) and keep the closest fit.
+local function fit_row(w)
+    local k, best = w / 150, nil
+    for cw = math.floor(18 * k) - 2, math.ceil(18 * k) + 2 do
+        for sp = 1, math.ceil(3 * k) + 2 do
+            local rest = w - 2 - 7 * cw - 6 * sp    -- what is left for the two edges
+            if rest >= 2 and rest % 2 == 0 then
+                local edge = rest // 2
+                local err = math.abs(cw - 18 * k) + math.abs(sp - 3 * k) + math.abs(edge - 2 * k)
+                if not best or err < best.err then
+                    best = { err = err, cw = cw, sp = sp, edge = edge }
+                end
+            end
+        end
+    end
+    return best.cw, best.sp, best.edge
+end
+
+local CW, SP, EDGE = fit_row(W)                     -- box width, gap, outer edge
+local CH         = math.floor(CW * 17 / 18 + 0.5)   -- box height
+local HEAD_H     = px(12)     -- weekday header row
+local DET_H      = px(13)     -- details row
+local DET_R      = px(3)      -- details pill corner radius
+local ROWS       = 6          -- fixed, so the stack height never changes
+
+local DAY_FS     = pt(11)     -- date numbers
+local HEAD_FS    = pt(9)      -- Sun..Sat
+local NEW_FS     = pt(7)      -- "Dec" / "2026" in the 1st-of-month cell
+local DET_FS     = pt(9)
 
 local function hex(h, a)
     return { ((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255, a or 1 }
@@ -292,7 +319,7 @@ local function draw_calendar(cr, w, h)
         font(cr, DETAIL_FONT, fs, false)
         cairo_text_extents(cr, det, e)
         fs = fs - 0.25
-    until e.x_advance <= dw - 8 or fs < 6
+    until e.x_advance <= dw - 6 or fs < 5
     center_text(cr, det, dx + dw / 2, Y_DET + DET_H / 2)
 
     -- ── Date grid ────────────────────────────────────────────────────────────

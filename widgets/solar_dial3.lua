@@ -2,6 +2,8 @@
 -- solar_dial2.lua with the outer readout ring from lua_orrery.lua wrapped around it:
 -- CPU, MEM, CPU temp, ROOT and HOME as arcs coloured green → yellow → red by load,
 -- labelled with text that follows the curve.
+-- The window is exactly as wide as the dial: 200 px, or size=<px> on the command
+-- line. With the meter ring on, dial and ring shrink to fit the same window.
 -- v1 2026-07-04 @rew62   (solar_dial3 2026-09-28)
 
 if not conky then require 'cairo'; pcall(require, 'cairo_xlib') end  -- conky 1.22+ splits xlib fns into cairo_xlib; no-op on older builds
@@ -24,6 +26,9 @@ end
 
 local window  = try_require("window")
 local surface = try_require("surface")
+local scale   = try_require("scale")
+
+local SIZE = scale.requested() or 200   -- window width = height = dial diameter, px
 
 -- ── Configuration ─────────────────────────────────────────────────────────
 local C = {
@@ -31,8 +36,9 @@ local C = {
 
     lat = 40.7128, lon = -74.0060,   -- overridden by .env
 
-    cx = 135, cy = 135,   -- window is 270 px: the 200 px dial plus the meter ring
-    face_r  = 100,   -- outer edge of the dial  (diameter 200 px)
+    -- Layout units: the dial has radius 100 and is scaled to fill the window
+    cx = 100, cy = 100,
+    face_r  = 100,   -- outer edge of the dial  (diameter 200)
     ring_r  =  96,   -- outer edge of tick-mark bezel
     dial_r  =  84,   -- inner edge of tick band
     arc_r   =  60,   -- radius of the sun-path orbit  (3/5 of face_r)
@@ -41,6 +47,7 @@ local C = {
     font = "DejaVu Sans",
 
     -- Meter ring (outside the dial)
+    extent_r    = 125,   -- outer edge of the ring's text: what must fit when it is on
     meter_r     = 110,   -- radius of the meter arcs
     meter_w     = 3.5,   -- arc thickness
     meter_gap   = 14,    -- degrees left empty between neighbouring meters
@@ -448,11 +455,11 @@ function conky_draw_solar_dial3()
     if cs == nil then return end
     local cr=cairo_create(cs)
 
-    -- conky can hand back a window larger than minimum_width (270 → 280),
-    -- so centre on what we actually got rather than the configured size.
-    if conky_window.width > 0 then
-        C.cx, C.cy = conky_window.width/2, conky_window.height/2
-    end
+    -- Fill the window with the dial, or with dial + meter ring when that is on
+    -- (a conky window can't grow at runtime, so the dial shrinks instead).
+    local s = SIZE / 2 / (meters_on and C.extent_r or C.face_r)
+    cairo_scale(cr, s, s)
+    C.cx, C.cy = SIZE/2/s, SIZE/2/s
     local cx,cy = C.cx,C.cy
     local tz    = tz_offset()
     local now   = os.time(); local tm=os.date("*t",now)
@@ -634,7 +641,7 @@ end
 if conky then
   conky.config = {
 -- ─────────────────────────────────────────────────────────────────────────────
---  Solar Dial 4  –  200 px dial + system meter ring, 270 px window
+--  Solar Dial 3  –  dial + system meter ring, window = dial size
 -- ─────────────────────────────────────────────────────────────────────────────
 
 -- Window
@@ -651,10 +658,13 @@ if conky then
 -- Size & position
     alignment             = 'bottom_middle',
     gap_x                 =  0,
-    gap_y                 =  95,    -- 130 - 35: keeps the dial where solar_dial2 had it
-    minimum_width         = 270,
-    minimum_height        = 270,
-    maximum_width         = 270,
+    gap_y                 =  130,
+    minimum_width         = SIZE,
+    minimum_height        = SIZE,
+    maximum_width         = SIZE,
+    border_inner_margin   = 0,      -- no margins: the dial touches the window edge
+    border_outer_margin   = 0,
+    border_width          = 0,
 
 -- Rendering
     double_buffer         = true,

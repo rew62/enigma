@@ -18,7 +18,7 @@ try_require("nowplaying")
 try_require("volume")
 local surface = require("surface")
 local scale   = require("scale")
-scale.set(scale.factor(162))   -- ENIGMA_WIDTH; native window 162 px (see nowplaying.rc)
+scale.set(scale.factor(162))   -- size=<px>; native window 162 px (see nowplaying.rc)
 
 -- ============================================================
 -- conky_main  (lua_draw_hook_pre)

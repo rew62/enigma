@@ -155,6 +155,10 @@ With no arguments it launches the `default` group. Use `etmux help` to list all 
 
 # Launch a named group
 ./etmux stack1
+
+# Launch at a given width in px
+./etmux rew4 size=200
+./etmux em wf size=180
 ```
 
 **Named Groups:**
@@ -166,6 +170,7 @@ With no arguments it launches the `default` group. Use `etmux help` to list all 
 | `extras` | `a sd3 t zen zkr e` |
 | `column1` | `ec em wt wf c ecg ev` (auto-stacked, see below) |
 | `column2` | `m si g` (auto-stacked, see below) |
+| `rew4` | `ec c3 em wt wf xn m sd3` (pinned column, 180 px unless `size=` says otherwise) |
 
 **Widget Codes:**
 
@@ -174,7 +179,7 @@ With no arguments it launches the `default` group. Use `etmux help` to list all 
 | `a` | `widgets/arc.rc` | Arc (horizon, planets, sun/moon, weather) |
 | `c` | `widgets/multimon.rc` | Multi-month calendar |
 | `c2` | `widgets/rew-calendar-v3.lua` | Boxed month calendar (click pages months, right-click toggles light/dark, hover shows delta from today) |
-| `c3` | `widgets/rew-calendar-v4.lua` | Boxed month calendar, 200 px (v4 of `c2`) |
+| `c3` | `widgets/rew-calendar-v4.lua` | Boxed month calendar, 200 px or any `size=` (v4 of `c2`) |
 | `e` | `widgets/enigma-earth.lua` | Earth satellite image viewer |
 | `ec` | `widgets/espcal.lua` | Lua calendar (espcal) |
 | `ecg` | `widgets/nsd2.lua` | Combined Net/Sys/Disk widget (combo summary + selectable graph) |
@@ -191,7 +196,7 @@ With no arguments it launches the `default` group. Use `etmux help` to list all 
 | `mp` | `widgets/playerctl.rc` | Now Playing sidepanel |
 | `msi` | `widgets/song-info.rc` | Song info (legacy) |
 | `sd` | `widgets/solar_dial2.lua` | Solar dial ring |
-| `sd3` | `widgets/solar_dial3.lua` | Solar dial + system meter ring |
+| `sd3` | `widgets/solar_dial3.lua` | Solar dial, 200 px or any `size=`; `Shift`+click adds a system meter ring (the dial shrinks to fit it) |
 | `si` | `widgets/indices2.rc` | Stock indices |
 | `st` | `widgets/ticker.rc` | Stock price table |
 | `t` | `widgets/enigma-clock.lua` | Minimal ring clock |
@@ -203,6 +208,21 @@ With no arguments it launches the `default` group. Use `etmux help` to list all 
 | `zkr` | `utils/kroy.lua` | Killroy Was Here |
 
 `etmux` also has shortcuts into sibling repos: `r` (RSS feed viewer from the external `alien` suite at `~/.conky/alien/rss`), plus `auzia`, `x-au-m`, `x-au-s` for `auzia-conky` and `conky-aurora` -- see [Related Projects](#related-projects). Codes whose directory isn't present are skipped at launch.
+
+#### Widget Size — `size=<px>`
+
+`c3 ec em m sd3 wf wt xn` can be any width from 120 to 1200 px. The window is
+exactly that wide and the whole drawing scales with it:
+
+```bash
+./etmux rew4 size=200                  # a group; its pinned positions scale too
+cd widgets && conky -c worldmap.rc size=180   # a single widget, without etmux
+```
+
+Without `size=` a widget uses its native size, or the group's `WIDTH` in `etmux`.
+Other widgets ignore it, and `column*` groups always stack at native size.
+Use it without leading dashes: conky rejects `--size=`. To change the size of
+running widgets, `./etmux quit` first, since running widgets are skipped.
 
 #### etmux — Auto-Stacked Columns
 
@@ -370,7 +390,7 @@ From a running Now Playing widget, Shift+Left-click toggles lyrics and Shift+Rig
     ├── nws_forecast_small.rc           [wf]  NWS forecast strip
     ├── playerctl.rc                    [mp]  Now Playing sidepanel
     ├── rew-calendar-v3.lua             [c2]  Boxed month calendar (light/dark, hover delta)
-    ├── rew-calendar-v4.lua             [c3]  Boxed month calendar, 200 px
+    ├── rew-calendar-v4.lua             [c3]  Boxed month calendar, any size
     ├── solar_dial2.lua                 [sd]  Solar dial ring
     ├── solar_dial3.lua                 [sd3] Solar dial + system meter ring
     ├── song-info.rc                    [msi] Song info (legacy)
