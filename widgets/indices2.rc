@@ -9,6 +9,11 @@
 local HOME       = os.getenv("HOME") or ""
 local ENIGMA_DIR = os.getenv("ENIGMA_DIR") or (HOME .. "/.conky/enigma")
 
+-- size=<px> scales the whole widget (scripts/scale.lua); native = 154 wide, height set by
+-- conky_indices2_size
+local scale = dofile(ENIGMA_DIR .. "/scripts/scale.lua")
+local S     = scale.factor(154)
+
 conky.config = {
     -- 1s redraw so Shift+Right-click expand/collapse is instant; the actual
     -- Yahoo/FinnHub fetches are independently throttled by their own
@@ -28,8 +33,8 @@ conky.config = {
     gap_x     = 170,    -- offset from the standard 173 so a second stock widget can run beside it
     gap_y     = 1020,   -- placeholder; not yet slotted into the stack layout
 
-    minimum_width        = 154,
-    maximum_width        = 154,
+    minimum_width        = scale.px(154, S),
+    maximum_width        = scale.px(154, S),
     border_inner_margin = 0,
     border_outer_margin = 0,
     border_width        = 0,

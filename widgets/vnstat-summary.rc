@@ -4,14 +4,18 @@
 local HOME       = os.getenv("HOME") or ""
 local ENIGMA_DIR = os.getenv("ENIGMA_DIR") or (HOME .. "/.conky/enigma")
 
+-- size=<px> scales the whole widget (scripts/scale.lua); native = 154 x 115
+local scale = dofile(ENIGMA_DIR .. "/scripts/scale.lua")
+local S     = scale.factor(154)
+
 conky.config = {
     -- Window / positioning
     alignment          = 'top_right',
     gap_x              = 173,
     gap_y              = 618,
-    minimum_width      = 154,
-    maximum_width      = 154,
-    minimum_height     = 115,
+    minimum_width      = scale.px(154, S),
+    maximum_width      = scale.px(154, S),
+    minimum_height     = scale.px(115, S),
 
     -- Transparent background
     own_window         = true,

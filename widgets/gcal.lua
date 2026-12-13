@@ -5,6 +5,7 @@
 require 'cairo'
 pcall(require, 'cairo_xlib')  -- conky 1.22+ splits xlib fns into cairo_xlib; no-op on older builds
 local surface = require("surface")
+local scale   = require("scale")   -- size=<px> sizing; layout below is in native px
 
 local FONT    = "Roboto"
 local SZ_HDR  = 9
@@ -259,6 +260,7 @@ function conky_draw_gcal()
     local cs, owns = surface.get()
     if cs == nil then return end
     local cr = cairo_create(cs)
+    scale.apply(cr)
 
     local days = _cache.days or parse(run_gcalcli())
     local y = Y_START

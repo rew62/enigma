@@ -18,6 +18,7 @@ local CONF_DIR  = ENIGMA_DIR .. "/widgets"
 package.path = ENIGMA_DIR .. "/scripts/?.lua;" .. package.path
 local env     = require("env")
 local surface = require("surface")
+local scale   = require("scale")   -- size=<px> sizing; layout below is in native px
 
 -- Yahoo's chart endpoint is keyless and uncapped -- this TTL just keeps it
 -- from being hammered on every 1s redraw.
@@ -245,7 +246,8 @@ function conky_indices2_size()
         local en = #read_extra_symbols()
         if en > 0 then extra_h = en * 14 + 14 end
     end
-    return "${voffset " .. (n * 14 + 9 + extra_h + 35) .. "}"
+    -- the conky.text line carrying the voffset adds 15 px that don't scale
+    return "${voffset " .. (scale.px(n * 14 + 9 + extra_h + 35 + 15) - 15) .. "}"
 end
 
 local function draw_row(cr, y, label, price, chg)
@@ -276,6 +278,7 @@ function conky_draw_indices2()
     local cs, owns = surface.get()
     if cs == nil then return end
     local cr = cairo_create(cs)
+    scale.apply(cr)
 
     -- ── header row: "Indices" | "Price" | "Change" ───────────────────────
     cairo_set_line_width(cr, 0.5)

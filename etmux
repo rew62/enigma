@@ -83,6 +83,7 @@ HEIGHTS_DIR=/dev/shm/enigma/heights   # live heights published by draw_bg.lua
 # Y from the top (each widget's border offset is corrected automatically —
 # conky's gap_x/gap_y anchor the content box, not the window edge).
 declare -A COLUMN_X COLUMN_Y
+COLUMN_X0=5                           # screen margin, unscaled by size=<px>
 COLUMN_X[column1]=5    COLUMN_Y[column1]=50
 COLUMN_X[column2]=170  COLUMN_Y[column2]=50
 
@@ -112,13 +113,14 @@ PIN[rew3:ec]="5 50"        PIN[rew3:c3]="3071 52"    PIN[rew3:em]="6 362"
 PIN[rew3:wt]="6 206"       PIN[rew3:wf]="5 266"      PIN[rew3:xn]="3277 477"
 PIN[rew3:m]="7 556"        PIN[rew3:sd3]="-1446 912"
 # rew4: one column in screen order, 5 px gaps, right edges flush; the dial stands
-# apart to its left. Positions are for the WIDTH sizes below. All top_right, so
+# apart to its left, and the arc left of that. Positions are for the WIDTH sizes below. All top_right, so
 # the whole group can be rescaled about that corner.
-NAMED_GROUPS[rew4]="ec c3 wt wf em m xn sd3"
+NAMED_GROUPS[rew4]="ec c3 wt wf em m xn sd3 a"
 PIN[rew4:ec]="5 50 top_right"     PIN[rew4:c3]="3 227 top_right"
 PIN[rew4:wt]="5 418 top_right"    PIN[rew4:wf]="6 493 top_right"
 PIN[rew4:em]="5 612 top_right"    PIN[rew4:m]="7 734 top_right"
 PIN[rew4:xn]="8 1076 top_right"   PIN[rew4:sd3]="220 65 top_right"
+PIN[rew4:a]="510 65 top_right"
 
 # --- Widget widths: one widget file, any size ---
 # "etmux <codes/group> size=<px>" launches every widget listed in NATIVE with
@@ -140,6 +142,8 @@ declare -A NATIVE
 NATIVE[ec]="154 2"   NATIVE[em]="154 2"   NATIVE[wt]="154 2"
 NATIVE[wf]="156 3"   NATIVE[xn]="160 5"   NATIVE[m]="162 4"
 NATIVE[c3]="200 0"   NATIVE[sd3]="250 0"
+NATIVE[c]="154 2"    NATIVE[ecg]="154 2"  NATIVE[ev]="154 0"
+NATIVE[si]="154 0"   NATIVE[g]="154 2"
 
 # Move one pin coordinate from size $3 to size $4 about origin $2 (rounded)
 scale_pin() {
@@ -192,14 +196,13 @@ multimon_height() {
     echo $(( 12 + gap * n + 15 * lines ))
 }
 
-# Height for a code: computed (multimon) → live tmpfs measurement → static map
+# Native height for a code: computed (multimon) → live tmpfs measurement → static map
 widget_height() {
     local code="$1" rc="$2" h
     if [ "$rc" = "multimon.rc" ]; then
         h=$(multimon_height) && { echo "$h"; return 0; }
     fi
-    # resizable widgets: the live file may hold a size=<px> height, so skip it
-    if [ -z "${NATIVE[$code]}" ] && [ -r "$HEIGHTS_DIR/$rc" ]; then
+    if [ -r "$HEIGHTS_DIR/$rc" ]; then
         h=$(<"$HEIGHTS_DIR/$rc")
         [[ "$h" =~ ^[0-9]+$ ]] && { echo "$h"; return 0; }
     fi
@@ -236,9 +239,11 @@ column_offset() {
 # re-running a column only fills in the missing widgets at the right offsets.
 declare -A POS_X POS_Y POS_A W_OF
 stack_column() {
-    local col="$1"; shift
+    local col="$1" size="$2"; shift 2
     local x="${COLUMN_X[$col]:-5}" y="${COLUMN_Y[$col]:-50}"
-    local code rc_path rc m h
+    local code rc_path rc m h nw
+    # wider columns need wider spacing: scale X from the first column's edge
+    [ -n "$size" ] && x=$(scale_pin "$x" "$COLUMN_X0" 154 "$size")
     for code in "$@"; do
         rc_path=$(resolve_rc_path "$code") || { echo "$col: unknown code '$code'"; continue; }
         rc="${rc_path##*/}"
@@ -250,6 +255,11 @@ stack_column() {
         if ! h=$(widget_height "$code" "$rc"); then
             echo "$col: no height known for $code ($rc) — native position"
             continue
+        fi
+        # same rounding as scale.px(), so the slot is exactly the window's height
+        if [ -n "$size" ] && [ -n "${NATIVE[$code]}" ]; then
+            read -r nw _ <<< "${NATIVE[$code]}"
+            h=$(scale_pin "$h" 0 "$nw" "$size")
         fi
         POS_X[$code]=$(( x + m ))
         POS_Y[$code]=$(( y + m ))
@@ -323,10 +333,11 @@ show_help() {
     echo ""
     echo "  size=<px> sets the window width ($SIZE_MIN-$SIZE_MAX) of the widgets that can"
     echo "  resize: $(printf '%s\n' "${!NATIVE[@]}" | sort | xargs). Others keep their own size."
-    echo "  Not used by column* groups."
+    echo "  Columns restack to fit."
     echo ""
     echo "  Example: $(basename "$0") t wc wf a"
     echo "           $(basename "$0") rew4 size=200"
+    echo "           $(basename "$0") column1 size=175"
     echo ""
     echo "  goto [code]   jump straight to the pane running that widget"
     echo "                (no code: fzf picker over all running panes)"
@@ -463,12 +474,8 @@ for arg in "$@"; do
 done
 set -- "${args[@]}"
 
-# --- Input check ---
-if [ "$#" -eq 0 ]; then
-    set -- "default"
-fi
-
-if [[ "$1" == "help" || "$1" == "--help" || "$1" == "-h" ]]; then
+# --- Help: no codes given, or asked for ---
+if [[ "$#" -eq 0 || "$1" == "help" || "$1" == "--help" || "$1" == "-h" ]]; then
     show_help
     exit 0
 fi
@@ -522,9 +529,7 @@ for arg in "$@"; do
         expanded+=("${gcodes[@]}")
         gsize="${SIZE:-${WIDTH[$arg]}}"
         if [[ "${arg,,}" == column* ]]; then
-            [ -n "$SIZE" ] && echo "$arg: size= ignored (columns stack at native size)"
-            gsize=""
-            stack_column "$arg" "${gcodes[@]}"
+            stack_column "$arg" "$gsize" "${gcodes[@]}"
         fi
         for c in "${gcodes[@]}"; do
             if [ -n "${PIN[$arg:$c]}" ]; then

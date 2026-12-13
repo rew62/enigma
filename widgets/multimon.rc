@@ -5,6 +5,12 @@
 local HOME       = os.getenv("HOME") or ""
 local ENIGMA_DIR = os.getenv("ENIGMA_DIR") or (HOME .. "/.conky/enigma")
 
+-- size=<px> scales the whole widget (scripts/scale.lua); native = 154 wide, height set by
+-- conky_multimon_size
+local scale = dofile(ENIGMA_DIR .. "/scripts/scale.lua")
+local S     = scale.factor(154)
+local MARGIN = 2
+
 conky.config = {
   own_window = true,
   own_window_argb_visual = true,
@@ -13,7 +19,7 @@ conky.config = {
   own_window_title  = 'multimon',
   own_window_argb_value = 0,
 
-  update_interval = 60,   -- redraw (auto pane); multimon.sh still execpi 3600
+  update_interval = 60,   -- redraw (auto pane); multimon.lua re-runs the script hourly
 
   double_buffer = true,
   no_buffers = true,
@@ -22,10 +28,10 @@ conky.config = {
   alignment = 'top_right',
   gap_x = 5,
   gap_y = 300,   -- C1 W3
-  minimum_width = 150,
-  maximum_width = 150,
+  minimum_width = scale.px(154, S) - 2 * MARGIN,
+  maximum_width = scale.px(154, S) - 2 * MARGIN,
 
-  border_inner_margin = 2,
+  border_inner_margin = MARGIN,
   border_outer_margin = 0,
   border_width = 0,
   use_spacer = 'none',
@@ -37,7 +43,7 @@ conky.config = {
 
   override_utf8_locale = true,
   use_xft = true,
-  font = 'ubuntu light:size=7',
+  font = 'Rubik:size=9',
   xftalpha = 0.2,
   uppercase = false,
 
@@ -48,6 +54,5 @@ conky.config = {
   lua_mouse_hook     = 'mouse_hook',
 }
 
-conky.text = [[
-${voffset 5}$color${execpi 3600 ]] .. ENIGMA_DIR .. [[/scripts/multimon.sh}${color}${voffset 5}
-]]
+-- drawn by multimon.lua from the output of scripts/multimon.sh
+conky.text = [[${lua_parse multimon_size}]]

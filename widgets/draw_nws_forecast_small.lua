@@ -1,5 +1,5 @@
 -- draw_nws_forecast_small.lua - 150px 3-day forecast strip
--- Day / Date / Icon / High / Low per cell; no footer
+-- Day / Date / Icon / High / Low / chance of precipitation per cell; no footer
 -- v1 2026-07-04 @rew62
 
 require 'cairo'
@@ -34,8 +34,8 @@ local CFG = {
     WIDGET_H  = 86,
     NUM_DAYS  = 4,
 
-    OFFSET_X  = 2,
-    OFFSET_Y  = 4,
+    OFFSET_X  = 0,
+    OFFSET_Y  = 1,
     GUTTER    = 14,  -- 6.5px pad + 1px divider + 6.5px pad between columns
 
     FONT      = "Roboto",
@@ -43,6 +43,7 @@ local CFG = {
     SIZE_DAY  = 9,
     SIZE_DATE = 8,
     SIZE_TEMP = 11,
+    SIZE_POP  = 8,
     ICON_PX   = 22,
 
     DRAW_BG   = false,
@@ -53,6 +54,7 @@ local COL_DAY  = { 0.85, 0.85, 0.85, 1.00 }
 local COL_DATE = { 0.55, 0.55, 0.55, 1.00 }
 local COL_HIGH = { 1.00, 0.65, 0.20, 1.00 }
 local COL_LOW  = { 0.35, 0.75, 1.00, 1.00 }
+local COL_POP  = { 0.45, 0.85, 0.75, 1.00 }
 local COL_BG   = { 0.05, 0.07, 0.12, 0.55 }
 local COL_DIV  = { 1.00, 1.00, 1.00, 0.10 }
 
@@ -158,6 +160,31 @@ local function draw_centered(cr, text, cx, y, size, col, bold)
     cairo_show_text(cr, tostring(text))
 end
 
+-- Teardrop + text, centred on cx as one unit; y is the text baseline
+local function draw_pop(cr, text, cx, y)
+    local r, h, gap = 2.1, 6.4, 2   -- drop radius, height, space before the text
+    cairo_select_font_face(cr, CFG.FONT, CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_NORMAL)
+    cairo_set_font_size(cr, CFG.SIZE_POP)
+    local ext = cairo_text_extents_t:create(); tolua.takeownership(ext)
+    cairo_text_extents(cr, text, ext)
+    local x  = cx - (2 * r + gap + ext.width) / 2
+    if text == "100%" then x = x - 2 end   -- three digits look better slightly left
+    local dx = x + r
+    local cy = y - r                -- centre of the round bottom
+
+    set_col(cr, COL_POP)
+    cairo_new_path(cr)
+    cairo_move_to(cr, dx, y - h)
+    cairo_curve_to(cr, dx + 0.5, y - h + 1.6, dx + r, cy - 1.2, dx + r, cy)
+    cairo_arc(cr, dx, cy, r, 0, math.pi)
+    cairo_curve_to(cr, dx - r, cy - 1.2, dx - 0.5, y - h + 1.6, dx, y - h)
+    cairo_close_path(cr)
+    cairo_fill(cr)
+
+    cairo_move_to(cr, x + 2 * r + gap - ext.x_bearing, y)
+    cairo_show_text(cr, text)
+end
+
 local function draw_image(cr, path, x, y, w, h)
     local surf = cairo_image_surface_create_from_png(path)
     if cairo_surface_status(surf) ~= 0 then cairo_surface_destroy(surf); return end
@@ -224,6 +251,7 @@ local function do_draw(cr)
     local y_icon = oy + pad + span * 0.32   -- icon top
     local y_high = oy + pad + span * 0.76   -- high temp baseline
     local y_low  = oy + pad + span * 0.94   -- low temp baseline
+    local y_pop  = y_low + 12               -- chance of precipitation baseline
 
     for i = 1, N do
         local d  = fc[i]
@@ -256,13 +284,16 @@ local function do_draw(cr)
         draw_centered(cr, hi_str,   cx, y_high, CFG.SIZE_TEMP, COL_HIGH, true)
         draw_centered(cr, lo_str,   cx, y_low,  CFG.SIZE_TEMP, COL_LOW,  false)
 
+        -- the higher of the day and night chances, from the fetcher
+        draw_pop(cr, d.pop and string.format("%d%%", d.pop) or "--", cx, y_pop)
+
         -- Vertical divider centered in the 3px gutter between cells
         if i < N then
             local lx = math.floor(ox + i * (cell_w + G) - G / 2) + 0.5
             set_col(cr, COL_DIV)
             cairo_set_line_width(cr, 1)
             cairo_move_to(cr, lx, oy + H * 0.10)
-            cairo_line_to(cr, lx, oy + H * 0.90)
+            cairo_line_to(cr, lx, y_pop)
             cairo_stroke(cr)
         end
     end

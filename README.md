@@ -121,7 +121,7 @@ See `.env-example` for the format reference.
 * Launch the default group:
 
   ```bash
-  ./etmux
+  ./etmux default
   ```
 * Stop everything:
 
@@ -142,13 +142,16 @@ See `.env-example` for the format reference.
 
 `etmux` lets you launch any subset of widgets by passing short codes as arguments.
 Up to 4 conky processes are grouped per tmux window; the layout is tiled automatically.
-With no arguments it launches the `default` group. Use `etmux help` to list all codes.
+With no arguments it lists all codes and groups and launches nothing (same as `etmux help`).
 
 **Usage:**
 
 ```bash
-# Launch the default group
+# List all widget codes and groups
 ./etmux
+
+# Launch the default group
+./etmux default
 
 # Launch specific widgets by code
 ./etmux a wf st r
@@ -170,7 +173,7 @@ With no arguments it launches the `default` group. Use `etmux help` to list all 
 | `extras` | `a sd3 t zen zkr e` |
 | `column1` | `ec em wt wf c ecg ev` (auto-stacked, see below) |
 | `column2` | `m si g` (auto-stacked, see below) |
-| `rew4` | `ec c3 wt wf em m xn sd3` (pinned column at 180 px, dial at 280 px beside it; `size=` sets the column width and scales the dial to match) |
+| `rew4` | `ec c3 wt wf em m xn sd3 a` (pinned column at 180 px, dial at 280 px and arc beside it; `size=` sets the column width and scales the dial to match) |
 
 **Widget Codes:**
 
@@ -201,7 +204,7 @@ With no arguments it launches the `default` group. Use `etmux help` to list all 
 | `st` | `widgets/ticker.rc` | Stock price table |
 | `t` | `widgets/enigma-clock.lua` | Minimal ring clock |
 | `t2` | `widgets/arc-clock-v4.lua` | Arc clock: rotating hour/minute/second rings (click toggles seconds) |
-| `wf` | `widgets/nws_forecast_small.rc` | NWS forecast strip |
+| `wf` | `widgets/nws_forecast_small.rc` | NWS forecast strip: 4 days of icon, high, low and chance of precipitation |
 | `wt` | `widgets/tempbar.rc` | Temperature bar |
 | `xn` | `widgets/xena-net2.lua` | Xena-style network speeds (Shift+click toggles interface) |
 | `zen` | `utils/enigma-logo.lua` | ENIGMA logotype |
@@ -211,7 +214,7 @@ With no arguments it launches the `default` group. Use `etmux help` to list all 
 
 #### Widget Size — `size=<px>`
 
-`c3 ec em m sd3 wf wt xn` can be any width from 120 to 1200 px. The window is
+`c c3 ec ecg em ev g m sd3 si wf wt xn` can be any width from 120 to 1200 px. The window is
 exactly that wide and the whole drawing scales with it:
 
 ```bash
@@ -220,7 +223,9 @@ cd widgets && conky -c worldmap.rc size=180   # a single widget, without etmux
 ```
 
 Without `size=` a widget uses its native size, or the group's `WIDTH` in `etmux`.
-Other widgets ignore it, and `column*` groups always stack at native size.
+Other widgets ignore it. `column*` groups restack to fit; `etmux` warns if the
+result is taller than the display (`column1` with three calendar months fits a
+1440 px screen up to about 175).
 Use it without leading dashes: conky rejects `--size=`. To change the size of
 running widgets, `./etmux quit` first, since running widgets are skipped.
 
@@ -233,6 +238,7 @@ other way, every widget keeps its native coordinates.
 
 ```bash
 ./etmux column1
+./etmux column1 size=175
 ```
 
 * **Order matters** — the group's code order is the top-to-bottom screen order.
@@ -322,7 +328,7 @@ From a running Now Playing widget, Shift+Left-click toggles lyrics and Shift+Rig
 ├── background.png
 ├── enigma-config.sh                    - interactive setup (deps, API keys, lat/lon, interface)
 ├── enigma.png
-├── etmux                               - launch widgets via tmux (default group or codes)
+├── etmux                               - launch widgets via tmux by code or group (no arguments: list them)
 ├── settings.lua                        - global theme + per-widget tunables (WIDGET_CONFIG)
 ├── fonts/                              - bundled font files
 ├── music2/
@@ -382,6 +388,7 @@ From a running Now Playing widget, Shift+Left-click toggles lyrics and Shift+Rig
     ├── horoscope.rc                    [h]   Daily horoscope (click cycles signs)
     ├── indices2.lua                          indices renderer/fetcher module
     ├── indices2.rc                     [si]  Stock indices
+    ├── multimon.lua                          Multi-month calendar drawing (reads scripts/multimon.sh)
     ├── multimon.rc                     [c]   Multi-month calendar
     ├── net.lua                               network module (graph + stats)
     ├── network.rc                      [en]  Network traffic panel

@@ -16,6 +16,12 @@ package.path = _dir .. "?.lua;"
 
 local env     = require("env")
 local surface = require("surface")
+local scale   = require("scale")   -- size=<px> sizing; layout below is in native px
+
+-- size=<px> scales the whole widget (scripts/scale.lua); native = 154 x 284
+local BASE_W, BASE_H, MARGIN = 154, 284, 2
+local S = scale.factor(BASE_W)
+scale.set(S)
 
 -- ── State ─────────────────────────────────────────────────────────────────────
 
@@ -462,8 +468,14 @@ function conky_main2()
     local cs, owns = surface.get()
     if cs == nil then return end
     local cr = cairo_create(cs)
-    local w  = conky_window.width
-    local h  = conky_window.height
+    scale.apply(cr)
+    local w  = conky_window.width  / scale.get()   -- native px
+    local h  = conky_window.height / scale.get()
+
+    -- the modules and draw_combo each end in draw_dividers: mute those and draw
+    -- the widget's own pair once, unscaled, at the end
+    local real_dd = draw_dividers
+    draw_dividers = function() end
 
     -- single per-frame read: conky_parse("${gw_iface}") only returns correctly
     -- on the first call within an update tick -- every redundant call after it
@@ -479,7 +491,7 @@ function conky_main2()
     sys.update()
     disk.update(DISK_DEV)
 
-    -- combo always on top; draw_dividers(cr,w,h) called inside for full widget borders
+    -- combo always on top
     draw_combo(cr, w, h, iface, is_wifi, essid)
 
     local lbl = GRAPH_LABELS[view_idx]
@@ -509,10 +521,6 @@ function conky_main2()
     cairo_show_text(cr, lbl.name)
 
     -- graph section — translate so modules draw relative to GRAPH_Y
-    -- suppress module-internal draw_dividers (full widget borders already drawn above)
-    local real_dd = draw_dividers
-    draw_dividers = function() end
-
     cairo_save(cr)
     cairo_translate(cr, 0, GRAPH_Y)
     local gh = h - GRAPH_Y
@@ -537,6 +545,8 @@ function conky_main2()
 
     cairo_restore(cr)
     draw_dividers = real_dd
+    cairo_identity_matrix(cr)
+    draw_dividers(cr, conky_window.width, conky_window.height)
 
     cairo_destroy(cr)
     surface.put(cs, owns)
@@ -564,10 +574,10 @@ if conky then
         gap_x     = 175,
         gap_y     = 200,
 
-        minimum_width  = 150,
-        maximum_width  = 150,
-        minimum_height = 280,
-        border_inner_margin = 2,
+        minimum_width  = scale.px(BASE_W, S) - 2 * MARGIN,
+        maximum_width  = scale.px(BASE_W, S) - 2 * MARGIN,
+        minimum_height = scale.px(BASE_H, S) - 2 * MARGIN,
+        border_inner_margin = MARGIN,
         border_outer_margin = 0,
         border_width        = 0,
 

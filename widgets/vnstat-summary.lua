@@ -18,6 +18,7 @@ end
 
 local env     = require("env")
 local surface = require("surface")
+local scale   = require("scale")   -- size=<px> sizing; layout below is in native px
 local NET_IFACE = env.get("INTERFACE_NAME", "wlp2s0")
 
 -- ── layout ──────────────────────────────────────────────────────────────────
@@ -105,6 +106,7 @@ function conky_draw_vnstat_summary()
     local cs, owns = surface.get()
     if cs == nil then return end
     local cr = cairo_create(cs)
+    scale.apply(cr)
 
     local iface_name = NET_IFACE
 

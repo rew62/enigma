@@ -38,20 +38,21 @@ conky_script_name = conky_config:match("([^/]+)$") or conky_config
 -- scripts/loadall.lua in every widget's lua_load (it already does) so these
 -- values exist by the time loadall.lua's dispatch loop reads them.
 WIDGET_CONFIG = {
-    ["multimon.rc"]           = { divider = "top,bottom", globals = { WINDOW_MOUSE_HOOK = false } },
+    ["multimon.rc"]           = { divider = "top,bottom", base_width = 154, globals = { WINDOW_MOUSE_HOOK = false } },
     ["disk.rc"]               = { divider = "top,bottom" },
     ["network.rc"]            = { divider = "top,bottom", globals = { WINDOW_MOUSE_HOOK = false } },
     ["system.rc"]             = { divider = "top,bottom", globals = { WINDOW_MOUSE_HOOK = false } },
-    ["indices2.rc"]           = { divider = "top,bottom", globals = { INDICES2_EXPANDED = false } },
+    ["indices2.rc"]           = { divider = "top,bottom", base_width = 154, globals = { INDICES2_EXPANDED = false } },
     ["horoscope.rc"]          = { divider = "top,bottom" },
     ["song-info.rc"]          = { globals = { WINDOW_MOUSE_HOOK = false } }, -- content-only; no window to drag
     ["playerctl.rc"]          = { globals = { WINDOW_MOUSE_HOOK = false } },
     ["ticker.rc"]             = { divider = "top,bottom" },
-    ["vnstat-summary.rc"]     = { divider = "top,bottom", globals = { WINDOW_MOUSE_HOOK = false } },
+    ["vnstat-summary.rc"]     = { divider = "top,bottom", base_width = 154, globals = { WINDOW_MOUSE_HOOK = false } },
     ["nws_forecast_small.rc"] = { target_width = 154, target_height = 94, base_width = 156 },
     ["tempbar.rc"]            = { target_width = 154, target_height = 55, divider = "top,bottom" },
     ["worldmap.rc"]           = { divider = "bottom", base_width = 154, globals = { WINDOW_MOUSE_HOOK = false } },
     ["espcal.lua"]            = { globals = { WINDOW_MOUSE_HOOK = false } },
+    ["gcal.rc"]               = { base_width = 154 },
     ["nsd.lua"]               = { divider = "top,bottom" },
     ["nsd2.lua"]              = { divider = "top,bottom" },
 }

@@ -8,11 +8,13 @@
 -- try_require(mod)      → pcall-wrapped require; prints error and exits on failure
 -- log_window_size()     → one-time "[name] window: W x H" line once the window is up,
 --                         plus publishes the window height to HEIGHTS_DIR whenever it
---                         changes, keyed by rc basename (etmux COLUMN stacking reads it)
+--                         changes, keyed by rc basename (etmux COLUMN stacking reads it);
+--                         published in native px, whatever size=<px> is running
 -- v1 2026-07-04 @rew62
 if not conky then require 'cairo'; pcall(require, 'cairo_xlib') end  -- conky 1.22+ splits xlib fns into cairo_xlib; no-op on older builds
 
 local surface = require("surface")
+local scale   = require("scale")
 
 local HEIGHTS_DIR = "/dev/shm/enigma/heights"
 
@@ -32,7 +34,7 @@ function log_window_size()
         os.execute("mkdir -p " .. HEIGHTS_DIR)
         local f = io.open(HEIGHTS_DIR .. "/" .. name, "w")
         if f then
-            f:write(conky_window.height, "\n")
+            f:write(math.floor(conky_window.height / scale.get() + 0.5), "\n")
             f:close()
             _pub_height = conky_window.height
         end

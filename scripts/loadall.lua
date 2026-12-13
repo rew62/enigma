@@ -225,7 +225,10 @@ local function setup_weather(cfg)
     function conky_main()
         if conky_window == nil then return end
 
+        -- The override sticks across frames, so the real window size (which etmux
+        -- stacks columns by) is only visible here, before it is applied
         if conky_window.width ~= tw or conky_window.height ~= th then
+            log_window_size()
             conky_window.width  = tw
             conky_window.height = th
         end
@@ -246,8 +249,6 @@ local function setup_weather(cfg)
         draw_dividers(cr, conky_window.width, conky_window.height)
         cairo_destroy(cr)
         surface.put(cs, owns)
-
-        log_window_size()
     end
 end
 
@@ -283,7 +284,7 @@ end
 --              full custom conky_main/conky_mouse_hook/conky_vars/etc.
 -- cfg.runner:  true to also define conky_main/conky_mouse_hook (bg + dividers
 --              + window click handling) for widgets with no Lua draw hook of
---              their own (e.g. multimon.rc, whose content comes from
+--              their own (e.g. song-info.rc, whose content comes from
 --              conky.text). Widgets that draw themselves via lua_draw_hook_*
 --              (arc.rc) omit this and define conky_mouse_hook themselves
 --              instead.
@@ -316,13 +317,15 @@ local BG_PADDING_GCAL = 16
 local WIDGETS = {
     ["arc.rc"]      = { modules = { "window", "owm_fetch", "nws_fetch" } },
     ["enigma-earth.lua"] = { modules = { "window" } },
-    ["multimon.rc"] = { modules = { "window" }, runner = true },
+    ["multimon.rc"] = {
+        modules = { "window", "multimon" }, runner = true, draw_fn = "conky_draw_multimon",
+    },
     ["disk.rc"]     = { modules = { "window", "disk" }, setup = setup_disk },
     ["network.rc"]  = { modules = { "window", "net" },  setup = setup_network },
     ["system.rc"]   = { modules = { "window", "sys" },  setup = setup_system },
     ["gcal.rc"]     = {
         modules = { "window", "gcal" }, runner = true, draw_fn = "conky_draw_gcal",
-        draw_bg_args = function() return nil, gcal_prefetch() + BG_PADDING_GCAL end,
+        draw_bg_args = function() return nil, require("scale").px(gcal_prefetch() + BG_PADDING_GCAL) end,
     },
     ["indices2.rc"] = {
         modules = { "window", "indices2" }, runner = true, draw_fn = "conky_draw_indices2",
@@ -384,6 +387,8 @@ if cfg then
         cfg.setup(cfg)
     elseif cfg.runner then
         local window = require("window")
+        local scale  = require("scale")
+        scale.set(scale.factor(cfg.base_width))   -- size=<px>; the draw module applies it
 
         function conky_mouse_hook(event)
             if cfg.mouse_hook then
